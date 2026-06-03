@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Link from "next/link";
 import "./globals.css";
+import NavBar from "@/components/NavBar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,32 +32,15 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {/* Navbar */}
-        <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-border">
-          <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
-            <a
-              href="/"
-              className="text-lg font-bold text-primary tracking-tight"
-            >
-              ResumeAI
-            </a>
-            <div className="flex items-center gap-4">
-              <a
-                href="/history"
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                历史记录
-              </a>
-            </div>
-          </div>
-        </nav>
-
-        {/* Main Content */}
+        <NavBar />
         <main className="flex-1">{children}</main>
-
-        {/* Footer */}
-        <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-          ResumeAI — AI-powered resume optimization
+        <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground space-y-2">
+          <div className="flex justify-center gap-4">
+            <Link href="/about" className="hover:text-foreground transition-colors">关于殷实</Link>
+            <Link href="/privacy" className="hover:text-foreground transition-colors">隐私政策</Link>
+            <Link href="/terms" className="hover:text-foreground transition-colors">服务条款</Link>
+          </div>
+          <p>ResumeAI — AI-powered resume optimization</p>
         </footer>
       </body>
     </html>
