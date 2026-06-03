@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
-import { createAnalysis, updateAnalysis, getAnalysis } from '@/lib/db';
+import { createAnalysis, updateAnalysis, getAnalysis, initSchema } from '@/lib/db';
 import { aiChatJSON, aiChat } from '@/lib/ai';
 import {
   JD_ANALYSIS_SYSTEM_PROMPT,
@@ -54,16 +54,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: '请提供简历内容' }, { status: 400 });
     }
 
-    // Create analysis record
+    // Initialize schema + create analysis record
+    await initSchema();
     const id = uuidv4();
-    createAnalysis({
+    await createAnalysis({
       id,
       jd_text: prepareJdText(jdText),
       original_resume: originalResume,
     });
 
     // Update status to processing
-    updateAnalysis(id, { status: 'processing' });
+    await updateAnalysis(id, { status: 'processing' });
 
     // Run the AI pipeline
     try {
@@ -118,7 +119,7 @@ ${depthMode}
         changesSummary: result?.changesSummary || [],
       };
 
-      updateAnalysis(id, {
+      await updateAnalysis(id, {
         jd_summary: JSON.stringify(safeJd),
         rewritten_resume_json: JSON.stringify(safeResult.rewrittenResume),
         match_score: safeResult.matchScore,
@@ -127,8 +128,6 @@ ${depthMode}
         overall_assessment: safeResult.overallAssessment,
         status: 'completed',
       });
-
-      const record = getAnalysis(id);
 
       return NextResponse.json({
         id,
@@ -142,7 +141,7 @@ ${depthMode}
         status: 'completed',
       });
     } catch (aiError) {
-      updateAnalysis(id, { status: 'failed' });
+      await updateAnalysis(id, { status: 'failed' });
       throw aiError;
     }
   } catch (error) {
@@ -167,7 +166,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Missing id parameter' }, { status: 400 });
   }
 
-  const record = getAnalysis(id);
+  await initSchema();
+  const record = await getAnalysis(id);
   if (!record) {
     return NextResponse.json({ error: 'Analysis not found' }, { status: 404 });
   }

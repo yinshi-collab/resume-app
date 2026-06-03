@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAnalysis } from '@/lib/db';
+import { getAnalysis, initSchema } from '@/lib/db';
 import { execSync } from 'child_process';
 import { writeFileSync, unlinkSync, readFileSync, existsSync } from 'fs';
 import path from 'path';
@@ -14,7 +14,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Missing analysis id' }, { status: 400 });
     }
 
-    const record = getAnalysis(id);
+    await initSchema();
+    const record = await getAnalysis(id);
     if (!record) {
       return NextResponse.json({ error: 'Analysis not found' }, { status: 404 });
     }
