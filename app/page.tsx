@@ -48,6 +48,11 @@ export default function HomePage() {
 
       setStatus("completed");
 
+      // Save to sessionStorage so results page can read it
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem(`analysis_${data.id}`, JSON.stringify(data));
+      }
+
       // Navigate to results after a brief pause
       setTimeout(() => {
         router.push(`/results/${data.id}`);
