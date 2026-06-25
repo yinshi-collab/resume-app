@@ -70,25 +70,26 @@ export default function PaywallModal({
       setOrderId(data.orderId);
       setStep("waiting");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "网络错误");
+      // If API fails, still proceed to waiting (no DB dependency in v2)
+      setStep("waiting");
     }
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={onClose}>
+      <div className="relative bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 animate-fade-in" onClick={(e) => e.stopPropagation()}>
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 text-muted-foreground hover:text-foreground text-xl leading-none w-8 h-8 flex items-center justify-center"
+          className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors text-lg leading-none z-10"
         >
-          ×
+          ✕
         </button>
 
         {step === "qr" && (
-          <div className="space-y-5 text-center">
+          <div className="space-y-5 text-center pt-2">
             <div>
               <h3 className="text-xl font-bold">
                 {isManual ? "殷实人工精修" : "解锁完整简历"}
@@ -120,10 +121,15 @@ export default function PaywallModal({
             <div className="space-y-2">
               <button
                 onClick={handlePaid}
-                className="w-full py-3 bg-primary text-primary-foreground font-semibold rounded-xl
-                           hover:opacity-90 transition-opacity"
+                className="w-full py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:opacity-90 transition-opacity"
               >
                 我已付款，下一步
+              </button>
+              <button
+                onClick={onClose}
+                className="w-full py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                稍后再付，先关闭
               </button>
               {isManual && (
                 <p className="text-xs text-muted-foreground">
@@ -141,7 +147,7 @@ export default function PaywallModal({
         )}
 
         {step === "waiting" && (
-          <div className="space-y-5 text-center py-6">
+          <div className="space-y-5 text-center py-4">
             <div className="w-16 h-16 mx-auto rounded-full border-4 border-muted border-t-primary animate-spin" />
             <div>
               <h3 className="text-lg font-bold">等待确认付款</h3>
@@ -156,6 +162,12 @@ export default function PaywallModal({
                 人工精修订单：付款确认后，殷实会在24小时内联系你
               </div>
             )}
+            <button
+              onClick={onClose}
+              className="w-full py-2.5 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary/5 transition-colors"
+            >
+              关闭窗口，稍后查看
+            </button>
           </div>
         )}
 
